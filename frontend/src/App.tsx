@@ -1,10 +1,11 @@
 import './App.css'
 import {useEffect, useState} from "react";
 import axios from "axios";
+import {Link, Route, Routes} from "react-router-dom";
+import ProtectedRoutes from "./ProtectedRoutes.tsx";
 
 function App() {
-    const [username, setUsername] = useState<string>('');
-    const [loading, setLoading] = useState<boolean>(false);
+    const [user, setUser] = useState<string | undefined | null>(undefined);
 
     const login = () => {
         const host = globalThis.location.host === 'localhost:5173' ? 'http://localhost:8080' : globalThis.location.origin
@@ -12,11 +13,19 @@ function App() {
         window.open(host + '/oauth2/authorization/github', '_self')
     }
 
+    const logout = () => {
+        const host = globalThis.window.location.host === 'localhost:5173' ? 'http://localhost:8080' : globalThis.window.location.origin
+
+        window.open(host + '/logout', '_self')
+    }
+
     const fetchMe = () => {
         axios.get("api/v1/auth/me")
-            .then(res => setUsername(res.data))
-            .catch(err => console.error(err))
-            .finally(() => setLoading(false))
+            .then(res => setUser(res.data))
+            .catch(err => {
+                setUser(null);
+                console.error(err);
+            })
     }
 
     useEffect(() => {
@@ -25,8 +34,21 @@ function App() {
 
     return (
         <>
-            {loading && <p>Loading...</p>}
-            {username || <button onClick={login}>Login with Github</button>}
+            <Link to="/secured">Secured</Link>
+            <br/>
+            <Routes>
+                <Route path="/" element={user || <button onClick={login}>Login with Github</button>}/>
+                <Route element={<ProtectedRoutes user={user}/>}>
+                    <Route path="/secured" element={(
+                        <>
+                            Welcome back, {user}!
+                            <br/>
+                            <button onClick={logout}>Logout</button>
+                        </>
+                    )
+                    }/>
+                </Route>
+            </Routes>
         </>
     )
 }

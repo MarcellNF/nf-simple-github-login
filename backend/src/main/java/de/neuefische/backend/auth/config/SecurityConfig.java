@@ -19,7 +19,7 @@ public class SecurityConfig {
                         authorizeRequests.anyRequest().permitAll()
                 )
                 .oauth2Login(login -> login.defaultSuccessUrl("http://localhost:5173"))
-                .logout(logout -> logout.logoutSuccessUrl("http://localhost:5173"))
+                .logout(logout -> logout.logoutSuccessUrl("http://localhost:5173/secured"))
                 .build();
     }
 
