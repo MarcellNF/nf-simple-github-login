@@ -25,7 +25,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         AppUser appUser = appUserRepository.findById(oauthUser.getName())
                 .orElseGet(() -> createAndSaveUser(oauthUser));
 
-        return new DefaultOAuth2User(List.of(new SimpleGrantedAuthority(appUser.role())), oauthUser.getAttributes(), "id");
+        return new DefaultOAuth2User(List.of(new SimpleGrantedAuthority("ROLE_" + appUser.role())), oauthUser.getAttributes(), "id");
     }
 
     private AppUser createAndSaveUser(OAuth2User oauthUser) {

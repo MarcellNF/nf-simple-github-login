@@ -28,4 +28,9 @@ public class AuthController {
         );
     }
 
+    @GetMapping("/secured")
+    public String secured() {
+        return "Secured";
+    }
+
 }

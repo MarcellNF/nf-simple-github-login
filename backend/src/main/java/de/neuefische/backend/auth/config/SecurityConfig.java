@@ -16,7 +16,9 @@ public class SecurityConfig {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorizeRequests ->
-                        authorizeRequests.anyRequest().permitAll()
+                        authorizeRequests
+                                .requestMatchers("/api/v1/auth/secured").hasAuthority("USER")
+                                .anyRequest().permitAll()
                 )
                 .oauth2Login(login -> login.defaultSuccessUrl("http://localhost:5173"))
                 .logout(logout -> logout.logoutSuccessUrl("http://localhost:5173"))
