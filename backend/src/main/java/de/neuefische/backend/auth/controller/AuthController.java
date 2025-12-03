@@ -1,5 +1,7 @@
 package de.neuefische.backend.auth.controller;
 
+import de.neuefische.backend.auth.model.AppUser;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,8 +13,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     @GetMapping("/me")
-    public String getMe(@AuthenticationPrincipal OAuth2User user) {
-        return user.getAttributes().get("login").toString();
+    public AppUser getMe(@AuthenticationPrincipal OAuth2User user) {
+        String firstAuthority = user.getAuthorities()
+                .stream()
+                .findFirst()
+                .map(GrantedAuthority::getAuthority)
+                .orElse(null);
+
+        return new AppUser(
+                user.getName(),
+                user.getAttributes().get("login").toString(),
+                user.getAttributes().get("avatar_url").toString(),
+                firstAuthority
+        );
     }
 
 }

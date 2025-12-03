@@ -1,7 +1,8 @@
 import {Navigate, Outlet} from "react-router-dom";
+import type {AppUser} from "./App.tsx";
 
 type Props = {
-    user: string | undefined | null
+    user: AppUser | undefined | null
 }
 
 export default function ProtectedRoutes(props: Props) {
